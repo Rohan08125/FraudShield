@@ -4,12 +4,14 @@ import threading
 import time
 
 import httpx
+import pytest
 import uvicorn
 from streamlit.testing.v1 import AppTest
 
 from shield.replay import replay
 
 
+@pytest.mark.benchmark
 def test_live_demo(tmp_path, monkeypatch):
     monkeypatch.setenv("FRAUD_DB", str(tmp_path/"demo.db"))
     from shield import api

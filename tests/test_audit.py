@@ -22,6 +22,7 @@ def local(tmp_path, monkeypatch):
         yield api, client, next(generate("audit", 1, 123, .1))
 
 
+@pytest.mark.benchmark
 def test_strict_and_nonfinite(local):
     _, client, e = local
     for bad in [dict(time=True), dict(amount="1"), dict(vector=[False]*28),
@@ -32,6 +33,7 @@ def test_strict_and_nonfinite(local):
     assert client.get("/transactions").json() == []
 
 
+@pytest.mark.benchmark
 def test_atomicity_and_concurrent_review(local, monkeypatch):
     api, c, e = local
     def fail(*args):
@@ -52,6 +54,7 @@ def test_atomicity_and_concurrent_review(local, monkeypatch):
     assert c.post("/predict", json=e).json()["status"] != "open"
 
 
+@pytest.mark.benchmark
 def test_burst_and_version(local):
     api, c, e = local
     with api.database(True) as db:

@@ -1,5 +1,7 @@
 # FraudShield — Real-Time Payment Fraud Detection and Transaction Risk Intelligence
 
+[![Dataset-free CI on main](https://github.com/Rohan08125/FraudShield/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Rohan08125/FraudShield/actions/workflows/ci.yml)
+
 **Which payments should a fraud team investigate when it can review only a fraction of incoming traffic?** FraudShield compares models on historical card payments, then demonstrates how a score becomes an explainable alert in a local review queue.
 
 The benchmark uses public, anonymized ULB data. A separate synthetic stream drives FastAPI, SQLite and Streamlit. No payment account, hosted service or API key is required.
@@ -75,9 +77,15 @@ sequenceDiagram
     A->>D: Close case and append review atomically
 ```
 
+## Continuous integration
+
+The badge tracks [dataset-free CI](.github/workflows/ci.yml) on pushes to `main`. Pushes and pull requests run **11 of 19 tests** on Python 3.12. They cover causal features, scoring policies, retry handling, drift calculations and accounting checks on the published aggregate report. After installing dependencies, run this subset without a CSV or trained model with `python -m pytest -v --strict-markers -m "not benchmark"`.
+
+The [full benchmark workflow](.github/workflows/benchmark.yml) is manual. Review the [dataset terms](#license-and-attribution), then open [Actions → Full benchmark and integration](https://github.com/Rohan08125/FraudShield/actions/workflows/benchmark.yml) and choose **Run workflow** only if the intended use is permitted. Confirm permission to download the public CSV. The workflow verifies SHA-256, trains all three models and runs **all 19 tests**, including eight checks requiring trained models or historical data. Both workflows fail on skipped tests. Neither uploads data, models or test artifacts. Training changes only the temporary runner workspace.
+
 ## Run locally
 
-Use Python 3.12 and run commands from the repository root. This source release includes aggregate reports. **Train once before starting either service, running tests or building Docker images.** The dataset, trained binary and local databases are excluded. Review the dataset terms below before downloading.
+Use Python 3.12 and run commands from the repository root. This source release includes aggregate reports. **Train once before starting either service, running the full suite or building Docker images.** The dataset, trained binary and local databases are excluded. Review the dataset terms below before downloading.
 
 ```powershell
 git clone https://github.com/Rohan08125/FraudShield.git

@@ -24,7 +24,7 @@ def test_accounting():
         assert m["cost"] == pytest.approx(review*m["alerts"]+friction*m["fp"]+miss*m["fn"])
 
 
-@pytest.mark.skipif(not Path("data/creditcard.csv").exists(), reason="Requires public CSV")
+@pytest.mark.benchmark
 def test_saved_model_holdout():
     report = json.loads(Path("artifacts/report.json").read_text())
     bundle = joblib.load("artifacts/models.joblib")

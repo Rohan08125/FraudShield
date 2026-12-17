@@ -1,0 +1,25 @@
+name: Dataset-free CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Dataset-free tests (Python 3.12)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: python -m pip install -r requirements-windows.lock
+      - name: Run the dataset-independent subset
+        run: python -m pytest -v --strict-markers -m "not benchmark" --junitxml=results.xml
+      - name: Require all 11 dataset-free tests
+        run: python .github/check_results.py 11

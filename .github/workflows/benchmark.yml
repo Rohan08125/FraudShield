@@ -1,0 +1,38 @@
+name: Full benchmark and integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_permitted:
+        description: Confirm the ULB dataset terms permit this benchmark run
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require dataset permission before downloading
+        if: ${{ !inputs.dataset_permitted }}
+        run: throw "Review the dataset terms in the README and confirm permission before running."
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: python -m pip install -r requirements-windows.lock
+      - name: Download ULB CSV and verify SHA-256
+        run: python -m shield.download
+      - name: Train and evaluate in the disposable runner workspace
+        run: python -m shield.train --budget 100 --costs 1 4 100
+      - name: Run the full suite including holdout and dashboard checks
+        run: python -m pytest -v --strict-markers --junitxml=results.xml
+      - name: Require all 19 tests
+        run: python .github/check_results.py 19

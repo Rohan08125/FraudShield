@@ -56,6 +56,7 @@ def test_psi():
     assert drift(ref, np.arange(100)+50) > 0
 
 
+@pytest.mark.benchmark
 def test_idempotency_and_explanation(service, event):
     event["vector"][0] = None
     with ThreadPoolExecutor(4) as pool:
@@ -69,6 +70,7 @@ def test_idempotency_and_explanation(service, event):
     assert service.post("/predict", json=dict(event, amount=999999)).status_code == 409
 
 
+@pytest.mark.benchmark
 def test_review(service, event):
     service.post("/predict", json=event)
     assert service.get("/alerts?q=demo&status=open").json()[0]["id"] == event["id"]
@@ -82,6 +84,7 @@ def test_review(service, event):
     assert service.get("/monitor").json()["confirmed"] == 1
 
 
+@pytest.mark.benchmark
 def test_order_and_schema(service, event):
     for patch in [dict(vector=[]), dict(amount=-1), dict(source="live"), dict(Class=1)]:
         assert service.post("/predict", json=dict(event, **patch)).status_code == 422
@@ -91,7 +94,10 @@ def test_order_and_schema(service, event):
     assert service.post("/predict", json=dict(late, stream="new")).json()["prior_60s"] == 0
 
 
-def test_retry(event):
+def test_retry():
+    # Retry safety depends on payload identity, not a fitted generator.
+    event = dict(source="synthetic", id="retry-1", stream="retry", time=1,
+                 amount=12.5, vector=[0.0] * 28)
     calls = []
 
     def handle(request):
