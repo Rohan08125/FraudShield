@@ -1,0 +1,10 @@
+.venv
+.venv-audit
+.env*
+notebooks
+.git
+data
+*.db*
+*.log
+**/__pycache__
+.pytest_cache

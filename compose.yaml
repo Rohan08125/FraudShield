@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    environment:
+      FRAUD_DB: /state/fraud.db
+    volumes: ["state:/state"]
+    ports: ["127.0.0.1:8000:8000"]
+  dashboard:
+    build: .
+    command: streamlit run dashboard.py --server.address=0.0.0.0
+    environment:
+      API_URL: http://api:8000
+    depends_on: [api]
+    ports: ["127.0.0.1:8501:8501"]
+volumes:
+  state:
